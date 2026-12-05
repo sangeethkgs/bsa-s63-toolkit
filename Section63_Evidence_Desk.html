@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 63(4) BSA Toolkit — Offline Hash &amp; Certificate Tool</title>
+<style>
+  :root {
+    --navy: #0d3b66;
+    --navy-dark: #092a4a;
+    --slate: #486581;
+    --green: #28a745;
+    --green-dark: #1e7e34;
+    --red: #b71c1c;
+    --red-dark: #8e1414;
+    --word: #2b579a;
+    --word-dark: #1f4175;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --border: #d9e2ec;
+    --text: #102a43;
+    --muted: #627d98;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  header.app-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+    color: #ffffff;
+    padding: 18px 24px;
+    box-shadow: 0 2px 10px rgba(13, 59, 102, 0.22);
+  }
+
+  .header-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .header-brand h1 {
+    margin: 0 0 4px 0;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .header-brand .subtitle {
+    margin: 0 0 8px 0;
+    font-size: 0.92rem;
+    color: #d7e4f2;
+  }
+
+  .offline-badge {
+    display: inline-block;
+    background: rgba(40, 167, 69, 0.22);
+    border: 1px solid rgba(212, 237, 218, 0.45);
+    color: #d4edda;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-download-app {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    color: var(--navy);
+    border: 2px solid #ffffff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  .btn-download-app:hover {
+    background: #e6f0fa;
+    transform: translateY(-1px);
+  }
+
+  .btn-download-app:active {
+    transform: translateY(0);
+  }
+
+  /* Main Container */
+  main.app-main {
+    flex: 1;
+    max-width: 1040px;
+    width: 100%;
+    margin: 22px auto 30px auto;
+    padding: 0 18px;
+  }
+
+  /* Tabs */
+  .tabs-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .tab-btn {
+    flex: 1 1 220px;
+    background: #e4ebf2;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+
+  .tab-btn:hover {
+    background: #d7e3ef;
+  }
+
+  .tab-btn.active {
+    background: var(--navy);
+    color: #ffffff;
+    border-color: var(--navy);
+    box-shadow: 0 3px 8px rgba(13, 59, 102, 0.22);
+  }
+
+  .tab-panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 2px 10px rgba(16, 42, 67, 0.06);
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  .panel-title {
+    margin: 0 0 6px 0;
+    font-size: 1.15rem;
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  .panel-desc {
+    margin: 0 0 18px 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Drop Zone */
+  .drop-zone {
+    border: 2px dashed #9fb3c8;
+    border-radius: 10px;
+    padding: 24px 18px;
+    text-align: center;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    margin-bottom: 14px;
+  }
+
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--navy);
+    background: #edf4fb;
+  }
+
+  .drop-zone input[type="file"] {
+    display: none;
+  }
+
+  .drop-zone .dz-main {
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 0.98rem;
+    margin-bottom: 4px;
+  }
+
+  .drop-zone .dz-sub {
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .file-meta {
+    font-size: 0.86rem;
+    color: var(--slate);
+    background: #f0f4f8;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 14px;
+    display: none;
+  }
+
+  /* Form Elements */
+  label.field-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #243b53;
+    margin-bottom: 5px;
+  }
+
+  input[type="text"], input[type="date"], input[type="time"], select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #bcccdc;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    font-family: inherit;
+    color: var(--text);
+    background: #ffffff;
+  }
+
+  input[type="text"]:focus, input[type="date"]:focus, input[type="time"]:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(13, 59, 102, 0.12);
+  }
+
+  input[readonly], input:disabled {
+    background: #f0f4f8;
+    color: #334e68;
+  }
+
+  .mono-input {
+    font-family: "Consolas", "Courier New", monospace !important;
+    font-size: 0.9rem !important;
+    font-weight: 700;
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 7px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+  }
+
+  .btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-navy { background: var(--navy); }
+  .btn-slate { background: var(--slate); }
+  .btn-green { background: var(--green); }
+  .btn-red { background: var(--red); }
+  .btn-word { background: var(--word); }
+  .btn-dark { background: #2c3e50; }
+  .btn-gray { background: #6c757d; }
+
+  /* Progress */
+  .progress-wrap {
+    margin-top: 14px;
+    display: none;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 16px;
+    background: #e4ebf2;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--navy), #2b6cb0);
+    transition: width 0.1s linear;
+  }
+
+  .progress-text {
+    margin-top: 5px;
+    font-size: 0.83rem;
+    color: var(--slate);
+    font-weight: 600;
+  }
+
+  /* Result Cards */
+  .result-box {
+    margin-top: 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    background: #f8fafc;
+    display: none;
+  }
+
+  .result-box.visible { display: block; }
+
+  .verify-banner {
+    padding: 12px 14px;
+    border-radius: 7px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 12px;
+  }
+
+  .verify-banner.match {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+  }
+
+  .verify-banner.mismatch {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+  }
+
+  .tip-note {
+    margin-top: 12px;
+    font-size: 0.84rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* Certificate Builder Layout */
+  .section-divider {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--navy);
+    border-bottom: 2px solid #e4ebf2;
+    padding-bottom: 5px;
+    margin: 22px 0 12px 0;
+  }
+
+  .part-selector {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: #f0f4f8;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+
+  .part-selector label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.93rem;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .chk-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .chk-grid label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
+  /* Live A4 Preview */
+  .preview-wrapper {
+    margin-top: 24px;
+    background: #e9ecef;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    padding: 20px;
+  }
+
+  .preview-bar {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #495057;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  #certPreviewSheet {
+    max-width: 794px;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 44px 52px;
+    border: 1px solid #adb5bd;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 11.5pt;
+    line-height: 1.48;
+    color: #000000;
+  }
+
+  #certPreviewSheet .cert-main-heading {
+    text-align: center;
+    font-weight: bold;
+    font-size: 12.5pt;
+    text-decoration: underline;
+    text-transform: uppercase;
+    margin: 0 0 8pt 0;
+  }
+
+  #certPreviewSheet .part-title {
+    text-align: center;
+    font-weight: bold;
+    font-size: 12pt;
+    text-transform: uppercase;
+    margin: 4pt 0 14pt 0;
+  }
+
+  #certPreviewSheet p {
+    text-align: justify;
+    margin: 0 0 9pt 0;
+  }
+
+  #certPreviewSheet table.chk-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4pt 0 8pt 0;
+    font-size: 11pt;
+  }
+
+  #certPreviewSheet table.chk-table td {
+    border: none;
+    padding: 2pt 4pt;
+    width: 25%;
+    vertical-align: top;
+  }
+
+  #certPreviewSheet table.spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6pt 0 10pt 0;
+    font-size: 10.5pt;
+  }
+
+  #certPreviewSheet table.spec-table th,
+  #certPreviewSheet table.spec-table td {
+    border: 1px solid #000000;
+    padding: 4pt 6pt;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  #certPreviewSheet table.spec-table th {
+    width: 36%;
+    background: #f2f2f2;
+    font-weight: bold;
+  }
+
+  #certPreviewSheet .algo-list {
+    margin: 4pt 0 8pt 12pt;
+    font-size: 11pt;
+  }
+
+  #certPreviewSheet .algo-item {
+    margin-bottom: 3pt;
+  }
+
+  #certPreviewSheet .hash-inline {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 9.5pt;
+    font-weight: bold;
+    word-break: break-all;
+  }
+
+  #certPreviewSheet .enclose-note {
+    text-align: center;
+    font-style: italic;
+    font-weight: bold;
+    font-size: 10.5pt;
+    margin: 8pt 0 12pt 0;
+  }
+
+  #certPreviewSheet table.sig-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 22pt;
+    font-size: 11pt;
+  }
+
+  #certPreviewSheet table.sig-table td {
+    border: none;
+    padding: 3pt 0;
+    vertical-align: bottom;
+    width: 50%;
+  }
+
+  #certPreviewSheet .sig-right {
+    text-align: right;
+  }
+
+  /* Footer */
+  footer.app-footer {
+    background: #e8edf2;
+    border-top: 1px solid var(--border);
+    padding: 12px 18px;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #3c4b5a;
+  }
+
+  .footer-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .footer-download-link {
+    background: none;
+    border: none;
+    color: var(--navy);
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0;
+  }
+
+  .footer-contact-link {
+    color: var(--navy);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .footer-contact-link:hover {
+    color: var(--navy-dark);
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: #102a43;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 9999;
+  }
+
+  #toast.show { opacity: 1; }
+
+  @media (max-width: 720px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .chk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #certPreviewSheet { padding: 24px 20px; }
+  }
+
+  /* Print Rules for Certificate Only */
+  @media print {
+    @page { size: A4; margin: 16mm 18mm; }
+    body { background: #ffffff !important; }
+    header.app-header, footer.app-footer, .tabs-bar, .no-print, #toast { display: none !important; }
+    main.app-main { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+    .tab-panel { display: none !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
+    #tab-cert { display: block !important; }
+    .preview-wrapper { background: #ffffff !important; border: none !important; padding: 0 !important; margin: 0 !important; }
+    .preview-bar { display: none !important; }
+    #certPreviewSheet {
+      max-width: none !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <h1>Section 63(4) BSA Toolkit</h1>
+      <p class="subtitle">Simple Offline Tool to Create &amp; Check File Hashes and Prepare BSA 63(4) Certificates</p>
+      <span class="offline-badge">Works Offline &bull; Your Files Stay Private on Your Device</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-download-app" id="btnDownloadOfflineHtml" title="Save a clean copy of this tool on your computer to use anytime without internet">
+        &#11015; Save Offline Copy (HTML)
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="app-main">
+  <div class="tabs-bar">
+    <button type="button" class="tab-btn active" data-tab="tab-gen">1. Create File Hash</button>
+    <button type="button" class="tab-btn" data-tab="tab-ver">2. Check / Verify File</button>
+    <button type="button" class="tab-btn" data-tab="tab-cert">3. Make 63(4) Certificate</button>
+  </div>
+
+  <!-- TAB 1: CREATE FILE HASH -->
+  <section id="tab-gen" class="tab-panel active">
+    <h2 class="panel-title">Create a SHA-256 Hash for Your File</h2>
+    <p class="panel-desc">Get a unique SHA-256 code for any document, photo, audio, or video right on your computer. It handles both small documents and very large videos smoothly, and your files are never uploaded anywhere.</p>
+
+    <div class="drop-zone" id="genDropZone">
+      <input type="file" id="genFileInput">
+      <div class="dz-main">Click to Choose a File or Drag &amp; Drop It Here</div>
+      <div class="dz-sub">Supports PDF, Word, photos, audio, videos, ZIP, and more &mdash; stays 100% private on your device</div>
+    </div>
+
+    <div class="file-meta" id="genFileMeta"></div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-navy" id="btnGenCompute" disabled>Create SHA-256 Hash</button>
+      <button type="button" class="btn btn-gray" id="btnGenCancel" disabled>Cancel</button>
+    </div>
+
+    <div class="progress-wrap" id="genProgressWrap">
+      <div class="progress-track"><div class="progress-fill" id="genProgressFill"></div></div>
+      <div class="progress-text" id="genProgressText">Ready</div>
+    </div>
+
+    <div class="result-box" id="genResultBox">
+      <label class="field-label" for="genHashOut">SHA-256 Hash Code for This File:</label>
+      <input type="text" id="genHashOut" class="mono-input" readonly>
+      <div class="btn-row">
+        <button type="button" class="btn btn-green" id="btnGenCopy">Copy Hash</button>
+        <button type="button" class="btn btn-red" id="btnGenPdf">Download Hash Report (PDF)</button>
+        <button type="button" class="btn btn-navy" id="btnGenPartA">Make PART A Certificate &rarr;</button>
+        <button type="button" class="btn btn-dark" id="btnGenPartB">Make PART B Certificate &rarr;</button>
+      </div>
+      <div class="tip-note">Tip: Always create a separate hash for each original file before merging PDFs for e-filing. Keep a copy of the untouched original file on a CD, DVD, or pen drive.</div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CHECK / VERIFY FILE -->
+  <section id="tab-ver" class="tab-panel">
+    <h2 class="panel-title">Check If a File Matches Its Original Hash</h2>
+    <p class="panel-desc">Paste the saved SHA-256 hash below and select the file to check whether it is completely unchanged. Everything runs privately on your computer with zero uploads.</p>
+
+    <div class="form-group">
+      <label class="field-label" for="verExpectedHash">Paste the Original SHA-256 Hash:</label>
+      <input type="text" id="verExpectedHash" class="mono-input" placeholder="Paste the 64-character SHA-256 hash here">
+    </div>
+
+    <div class="drop-zone" id="verDropZone">
+      <input type="file" id="verFileInput">
+      <div class="dz-main">Click to Choose the File to Check or Drag &amp; Drop It Here</div>
+      <div class="dz-sub">Works offline for both small documents and large videos</div>
+    </div>
+
+    <div class="file-meta" id="verFileMeta"></div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-navy" id="btnVerRun">Check File Now</button>
+      <button type="button" class="btn btn-gray" id="btnVerCancel" disabled>Cancel</button>
+    </div>
+
+    <div class="progress-wrap" id="verProgressWrap">
+      <div class="progress-track"><div class="progress-fill" id="verProgressFill"></div></div>
+      <div class="progress-text" id="verProgressText">Ready</div>
+    </div>
+
+    <div class="result-box" id="verResultBox">
+      <div id="verBanner" class="verify-banner"></div>
+      <label class="field-label" for="verHashOut">Hash Code Found for This File:</label>
+      <input type="text" id="verHashOut" class="mono-input" readonly>
+      <div class="btn-row">
+        <button type="button" class="btn btn-red" id="btnVerPdf">Download Check Report (PDF)</button>
+        <button type="button" class="btn btn-navy" id="btnVerPartA">Make PART A Certificate &rarr;</button>
+        <button type="button" class="btn btn-dark" id="btnVerPartB">Make PART B Certificate &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: MAKE 63(4) CERTIFICATE -->
+  <section id="tab-cert" class="tab-panel">
+    <div class="no-print">
+      <h2 class="panel-title" id="certFormTitle">CERTIFICATE UNDER SECTION 63(4) OF THE BHARATIYA SAKSHYA ADHINIYAM, 2023 &mdash; PART A</h2>
+      <p class="panel-desc">Enter the details below to download a ready-to-use Word document (.doc), print or save as PDF, and download the matching Hash Report.</p>
+
+      <div class="part-selector">
+        <label><input type="radio" name="certPart" value="A" checked> PART A (Signed by Party / Device Holder)</label>
+        <label><input type="radio" name="certPart" value="B"> PART B (Signed by Expert)</label>
+      </div>
+
+      <div class="section-divider">1. File Name &amp; SHA-256 Hash</div>
+      <div class="form-group">
+        <label class="field-label" for="certFileName">File Name:</label>
+        <input type="text" id="certFileName" placeholder="e.g., Bank_Statement_2026.pdf">
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="certHashVal">SHA-256 Hash Code (Filled automatically if you hashed a file above):</label>
+        <input type="text" id="certHashVal" class="mono-input" placeholder="64-character SHA-256 hash">
+      </div>
+
+      <div class="section-divider">2. Person / Expert Details</div>
+      <div class="grid-3">
+        <div>
+          <label class="field-label" for="certName">Full Name:</label>
+          <input type="text" id="certName" placeholder="Enter full name">
+        </div>
+        <div>
+          <label class="field-label" for="certRel">Relation:</label>
+          <select id="certRel">
+            <option value="Son of">Son of</option>
+            <option value="Daughter of">Daughter of</option>
+            <option value="Spouse of">Spouse of</option>
+            <option value="Not Applicable">Not Applicable</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="certParent">Parent / Spouse Name:</label>
+          <input type="text" id="certParent" placeholder="Enter parent or spouse name">
+        </div>
+      </div>
+
+      <div class="form-group" id="certDesigGroup" style="display:none;">
+        <label class="field-label" for="certDesig">Designation / Qualification (For Expert &mdash; Optional):</label>
+        <input type="text" id="certDesig" placeholder="e.g., Cyber Forensics Consultant, M.Tech (Computer Science)">
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="certAddrType">Address Type:</label>
+          <select id="certAddrType">
+            <option value="residing at">residing at</option>
+            <option value="employed at">employed at</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="certAddress">Full Address (Home or Office):</label>
+          <input type="text" id="certAddress" placeholder="Enter complete address">
+        </div>
+      </div>
+
+      <div class="section-divider">3. Device Details</div>
+      <label class="field-label">Where was the file taken from? (Tick all that apply):</label>
+      <div class="chk-grid">
+        <label><input type="checkbox" id="srcComputer"> Computer / Storage Media</label>
+        <label><input type="checkbox" id="srcDvr"> DVR</label>
+        <label><input type="checkbox" id="srcMobile"> Mobile</label>
+        <label><input type="checkbox" id="srcFlash"> Flash Drive</label>
+        <label><input type="checkbox" id="srcCd"> CD/DVD</label>
+        <label><input type="checkbox" id="srcServer"> Server</label>
+        <label><input type="checkbox" id="srcCloud"> Cloud</label>
+        <label><input type="checkbox" id="srcOther"> Other</label>
+      </div>
+
+      <div class="form-group" id="srcOtherGroup" style="display:none;">
+        <label class="field-label" for="srcOtherText">Specify Other Device / Source:</label>
+        <input type="text" id="srcOtherText" placeholder="Write the device or source name">
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="specMake">Brand &amp; Model:</label>
+          <input type="text" id="specMake" placeholder="e.g., Dell Laptop / Samsung Galaxy / iPhone">
+        </div>
+        <div>
+          <label class="field-label" for="specColor">Color:</label>
+          <input type="text" id="specColor" placeholder="e.g., Silver / Black">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="specSerial">Serial Number:</label>
+          <input type="text" id="specSerial" placeholder="Enter serial number (if available)">
+        </div>
+        <div>
+          <label class="field-label" for="specUid">IMEI / Device ID / Cloud ID (if applicable):</label>
+          <input type="text" id="specUid" placeholder="Enter IMEI, MAC, or Cloud ID">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="field-label" for="specOtherInfo">Any Other Useful Details (Website, Date Downloaded, Reference No., etc.):</label>
+        <textarea id="specOtherInfo" rows="2" placeholder="e.g., Downloaded from official portal on DD/MM/YYYY"></textarea>
+      </div>
+
+      <label class="field-label">Your role with this device (Tick all that apply):</label>
+      <div class="chk-grid">
+        <label><input type="checkbox" id="ctrlOwned"> Owned</label>
+        <label><input type="checkbox" id="ctrlMaintained"> Maintained</label>
+        <label><input type="checkbox" id="ctrlManaged"> Managed</label>
+        <label><input type="checkbox" id="ctrlOperated" checked> Operated</label>
+      </div>
+
+      <div class="section-divider">4. Date, Time &amp; Place</div>
+      <div class="grid-3">
+        <div>
+          <label class="field-label" for="execDate">Date (DD/MM/YYYY):</label>
+          <input type="date" id="execDate">
+        </div>
+        <div>
+          <label class="field-label" for="execTime">Time (24-Hour IST):</label>
+          <input type="time" id="execTime">
+        </div>
+        <div>
+          <label class="field-label" for="execPlace">Place:</label>
+          <input type="text" id="execPlace" placeholder="e.g., Ernakulam">
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top: 18px;">
+        <button type="button" class="btn btn-word" id="btnExportWord">Download PART A Certificate (Word .doc)</button>
+        <button type="button" class="btn btn-green" id="btnPrintCert">Print / Save Certificate as PDF</button>
+        <button type="button" class="btn btn-red" id="btnCertHashPdf">Download Hash Report (PDF)</button>
+      </div>
+    </div>
+
+    <div class="preview-wrapper">
+      <div class="preview-bar">Live Certificate Preview (A4 Page)</div>
+      <div id="certPreviewSheet"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="app-footer">
+  <div class="footer-inner">
+    <span>100% Offline Privacy &mdash; Your files never leave your computer</span>
+    <span>&bull;</span>
+    <span>Contact at <a href="mailto:sangeethkgs21@gmail.com" class="footer-contact-link">sangeethkgs21@gmail.com</a></span>
+    <span>&bull;</span>
+    <button type="button" class="footer-download-link" id="btnDownloadOfflineHtmlFooter">Save Offline Copy (HTML)</button>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // Snapshot clean untouched HTML before defaults or user edits are applied
+  var PRISTINE_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+  // =========================================================================
+  // 1. OFFLINE SHA-256 ENGINE (HANDLES SMALL AND VERY LARGE FILES)
+  // =========================================================================
+  var SHA256_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ]);
+
+  function StreamingSHA256() {
+    this.h0 = 0x6a09e667;
+    this.h1 = 0xbb67ae85;
+    this.h2 = 0x3c6ef372;
+    this.h3 = 0xa54ff53a;
+    this.h4 = 0x510e527f;
+    this.h5 = 0x9b05688c;
+    this.h6 = 0x1f83d9ab;
+    this.h7 = 0x5be0cd19;
+    this.buf = new Uint8Array(64);
+    this.bufLen = 0;
+    this.totalBytes = 0;
+    this.w = new Uint32Array(64);
+  }
+
+  StreamingSHA256.prototype._compress = function (bytes, offset) {
+    var w = this.w;
+    var i, j;
+    for (i = 0; i < 16; i++) {
+      j = offset + (i << 2);
+      w[i] = ((bytes[j] << 24) | (bytes[j + 1] << 16) | (bytes[j + 2] << 8) | bytes[j + 3]) >>> 0;
+    }
+    for (i = 16; i < 64; i++) {
+      var w15 = w[i - 15];
+      var w2 = w[i - 2];
+      var s0 = (((w15 >>> 7) | (w15 << 25)) ^ ((w15 >>> 18) | (w15 << 14)) ^ (w15 >>> 3)) >>> 0;
+      var s1 = (((w2 >>> 17) | (w2 << 15)) ^ ((w2 >>> 19) | (w2 << 13)) ^ (w2 >>> 10)) >>> 0;
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+
+    var a = this.h0, b = this.h1, c = this.h2, d = this.h3;
+    var e = this.h4, f = this.h5, g = this.h6, h = this.h7;
+
+    for (i = 0; i < 64; i++) {
+      var S1 = (((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7))) >>> 0;
+      var ch = ((e & f) ^ ((~e) & g)) >>> 0;
+      var t1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+      var S0 = (((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))) >>> 0;
+      var maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+      var t2 = (S0 + maj) >>> 0;
+
+      h = g; g = f; f = e;
+      e = (d + t1) >>> 0;
+      d = c; c = b; b = a;
+      a = (t1 + t2) >>> 0;
+    }
+
+    this.h0 = (this.h0 + a) >>> 0;
+    this.h1 = (this.h1 + b) >>> 0;
+    this.h2 = (this.h2 + c) >>> 0;
+    this.h3 = (this.h3 + d) >>> 0;
+    this.h4 = (this.h4 + e) >>> 0;
+    this.h5 = (this.h5 + f) >>> 0;
+    this.h6 = (this.h6 + g) >>> 0;
+    this.h7 = (this.h7 + h) >>> 0;
+  };
+
+  StreamingSHA256.prototype.update = function (uint8) {
+    var len = uint8.length;
+    this.totalBytes += len;
+    var pos = 0;
+
+    if (this.bufLen > 0) {
+      var take = Math.min(64 - this.bufLen, len);
+      this.buf.set(uint8.subarray(0, take), this.bufLen);
+      this.bufLen += take;
+      pos += take;
+      if (this.bufLen === 64) {
+        this._compress(this.buf, 0);
+        this.bufLen = 0;
+      }
+    }
+
+    while (pos + 64 <= len) {
+      this._compress(uint8, pos);
+      pos += 64;
+    }
+
+    if (pos < len) {
+      var rem = len - pos;
+      this.buf.set(uint8.subarray(pos, len), 0);
+      this.bufLen = rem;
+    }
+  };
+
+  StreamingSHA256.prototype.digestHex = function () {
+    var highBits = Math.floor(this.totalBytes / 0x20000000);
+    var lowBits = ((this.totalBytes & 0x1fffffff) * 8) >>> 0;
+
+    this.buf[this.bufLen++] = 0x80;
+    if (this.bufLen > 56) {
+      while (this.bufLen < 64) this.buf[this.bufLen++] = 0;
+      this._compress(this.buf, 0);
+      this.bufLen = 0;
+    }
+    while (this.bufLen < 56) this.buf[this.bufLen++] = 0;
+
+    this.buf[56] = (highBits >>> 24) & 0xff;
+    this.buf[57] = (highBits >>> 16) & 0xff;
+    this.buf[58] = (highBits >>> 8) & 0xff;
+    this.buf[59] = highBits & 0xff;
+    this.buf[60] = (lowBits >>> 24) & 0xff;
+    this.buf[61] = (lowBits >>> 16) & 0xff;
+    this.buf[62] = (lowBits >>> 8) & 0xff;
+    this.buf[63] = lowBits & 0xff;
+
+    this._compress(this.buf, 0);
+
+    var words = [this.h0, this.h1, this.h2, this.h3, this.h4, this.h5, this.h6, this.h7];
+    var hex = "";
+    for (var i = 0; i < 8; i++) {
+      var s = words[i].toString(16);
+      while (s.length < 8) s = "0" + s;
+      hex += s;
+    }
+    return hex;
+  };
+
+  function bufferToHex(arrayBuffer) {
+    var bytes = new Uint8Array(arrayBuffer);
+    var out = "";
+    for (var i = 0; i < bytes.length; i++) {
+      var b = bytes[i].toString(16);
+      out += b.length === 1 ? "0" + b : b;
+    }
+    return out;
+  }
+
+  async function computeSha256File(file, onProgress, cancelState) {
+    var STANDARD_LIMIT = 100 * 1024 * 1024;
+    var CHUNK_SIZE = 10 * 1024 * 1024;
+
+    if (file.size <= STANDARD_LIMIT && window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === "function") {
+      onProgress(20, "Reading file on your device...");
+      var ab = await file.arrayBuffer();
+      if (cancelState.cancelled) throw new Error("CANCELLED");
+      onProgress(70, "Creating SHA-256 hash...");
+      var digest = await window.crypto.subtle.digest("SHA-256", ab);
+      if (cancelState.cancelled) throw new Error("CANCELLED");
+      onProgress(100, "Done: 100% (" + formatBytes(file.size) + ")");
+      return bufferToHex(digest);
+    }
+
+    var hasher = new StreamingSHA256();
+    var offset = 0;
+    var total = file.size;
+
+    if (total === 0) {
+      onProgress(100, "Done: 100% (0.00 MB)");
+      return hasher.digestHex();
+    }
+
+    while (offset < total) {
+      if (cancelState.cancelled) throw new Error("CANCELLED");
+      var end = Math.min(offset + CHUNK_SIZE, total);
+      var slice = file.slice(offset, end);
+      var chunkBuf = await slice.arrayBuffer();
+      if (cancelState.cancelled) throw new Error("CANCELLED");
+      hasher.update(new Uint8Array(chunkBuf));
+      offset = end;
+      var pct = Math.min(99, Math.floor((offset * 100) / total));
+      onProgress(pct, "Working: " + pct + "% (" + formatBytes(offset) + " / " + formatBytes(total) + ")");
+      await new Promise(function (resolve) { setTimeout(resolve, 0); });
+    }
+
+    var finalHash = hasher.digestHex();
+    onProgress(100, "Done: 100% (" + formatBytes(total) + ")");
+    return finalHash;
+  }
+
+  // =========================================================================
+  // 2. OFFLINE A4 PDF REPORT BUILDER
+  // =========================================================================
+  function OfflinePdfBuilder() {
+    this.pageWidth = 595.28;
+    this.pageHeight = 841.89;
+    this.marginX = 48.0;
+    this.marginTop = 50.0;
+    this.marginBottom = 48.0;
+    this.contentWidth = this.pageWidth - this.marginX * 2;
+    this.pages = [];
+    this.currentStream = "";
+    this.y = this.pageHeight - this.marginTop;
+  }
+
+  OfflinePdfBuilder.prototype._sanitize = function (str) {
+    if (!str) return "";
+    return String(str)
+      .replace(/[\u2014\u2013]/g, "-")
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[^\x20-\x7E]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  };
+
+  OfflinePdfBuilder.prototype._esc = function (str) {
+    return this._sanitize(str)
+      .replace(/\\/g, "\\\\")
+      .replace(/\(/g, "\\(")
+      .replace(/\)/g, "\\)");
+  };
+
+  OfflinePdfBuilder.prototype._estWidth = function (text, font, size) {
+    var clean = this._sanitize(text);
+    if (font === "F3") return clean.length * size * 0.60;
+    var units = 0;
+    var factor = font === "F2" ? 1.06 : 1.0;
+    for (var i = 0; i < clean.length; i++) {
+      var c = clean[i];
+      if ("ijlItf1.,;:'!| ".indexOf(c) >= 0) units += 0.30;
+      else if ("MWm@#%&".indexOf(c) >= 0) units += 0.85;
+      else if (c >= "A" && c <= "Z") units += 0.68;
+      else units += 0.53;
+    }
+    return units * size * factor;
+  };
+
+  OfflinePdfBuilder.prototype._wrap = function (text, maxWidth, font, size) {
+    var clean = this._sanitize(text);
+    if (!clean) return [""];
+    var words = clean.split(" ");
+    var lines = [];
+    var current = "";
+
+    for (var w = 0; w < words.length; w++) {
+      var word = words[w];
+      var test = current ? current + " " + word : word;
+      if (this._estWidth(test, font, size) <= maxWidth) {
+        current = test;
+      } else {
+        if (current) {
+          lines.push(current);
+          current = "";
+        }
+        if (this._estWidth(word, font, size) > maxWidth) {
+          var chunk = "";
+          for (var i = 0; i < word.length; i++) {
+            var next = chunk + word[i];
+            if (this._estWidth(next, font, size) > maxWidth && chunk.length > 0) {
+              lines.push(chunk);
+              chunk = word[i];
+            } else {
+              chunk = next;
+            }
+          }
+          current = chunk;
+        } else {
+          current = word;
+        }
+      }
+    }
+    if (current) lines.push(current);
+    return lines.length ? lines : [""];
+  };
+
+  OfflinePdfBuilder.prototype._ensureSpace = function (h) {
+    if (this.y - h < this.marginBottom) {
+      this.pages.push(this.currentStream);
+      this.currentStream = "";
+      this.y = this.pageHeight - this.marginTop;
+    }
+  };
+
+  OfflinePdfBuilder.prototype._drawText = function (text, x, yPos, font, size, rgb) {
+    this.currentStream +=
+      "BT /" + font + " " + size.toFixed(2) + " Tf " +
+      rgb[0].toFixed(3) + " " + rgb[1].toFixed(3) + " " + rgb[2].toFixed(3) + " rg " +
+      "1 0 0 1 " + x.toFixed(2) + " " + yPos.toFixed(2) + " Tm (" + this._esc(text) + ") Tj ET\n";
+  };
+
+  OfflinePdfBuilder.prototype._drawRect = function (x, yBottom, w, h, fillRgb, strokeRgb, lw) {
+    this.currentStream += "q\n";
+    if (fillRgb) {
+      this.currentStream += fillRgb[0].toFixed(3) + " " + fillRgb[1].toFixed(3) + " " + fillRgb[2].toFixed(3) + " rg\n";
+    }
+    if (strokeRgb) {
+      this.currentStream += lw.toFixed(2) + " w " + strokeRgb[0].toFixed(3) + " " + strokeRgb[1].toFixed(3) + " " + strokeRgb[2].toFixed(3) + " RG\n";
+    }
+    var op = (fillRgb && strokeRgb) ? "B" : (fillRgb ? "f" : "S");
+    this.currentStream += x.toFixed(2) + " " + yBottom.toFixed(2) + " " + w.toFixed(2) + " " + h.toFixed(2) + " re " + op + "\nQ\n";
+  };
+
+  OfflinePdfBuilder.prototype._drawLine = function (x1, y1, x2, y2, rgb, lw, dashed) {
+    this.currentStream += "q\n" + lw.toFixed(2) + " w " + rgb[0].toFixed(3) + " " + rgb[1].toFixed(3) + " " + rgb[2].toFixed(3) + " RG\n";
+    if (dashed) this.currentStream += "[3 3] 0 d\n";
+    this.currentStream += x1.toFixed(2) + " " + y1.toFixed(2) + " m " + x2.toFixed(2) + " " + y2.toFixed(2) + " l S\nQ\n";
+  };
+
+  OfflinePdfBuilder.prototype.addCentered = function (text, font, size, lineHeight, rgb, gapAfter) {
+    var lines = this._wrap(text, this.contentWidth, font, size);
+    this._ensureSpace(lines.length * lineHeight + gapAfter);
+    for (var i = 0; i < lines.length; i++) {
+      var w = this._estWidth(lines[i], font, size);
+      var x = Math.max(this.marginX, (this.pageWidth - w) / 2);
+      this._drawText(lines[i], x, this.y - size * 0.8, font, size, rgb);
+      this.y -= lineHeight;
+    }
+    this.y -= gapAfter;
+  };
+
+  OfflinePdfBuilder.prototype.addSectionHeader = function (title) {
+    this._ensureSpace(26);
+    this.y -= 8;
+    var navy = [0.05, 0.23, 0.40];
+    this._drawText(title.toUpperCase(), this.marginX, this.y - 9, "F2", 10, navy);
+    this.y -= 14;
+    this._drawLine(this.marginX, this.y, this.pageWidth - this.marginX, this.y, navy, 1.2, false);
+    this.y -= 8;
+  };
+
+  OfflinePdfBuilder.prototype.addSubLabel = function (text) {
+    this._ensureSpace(16);
+    this._drawText(text, this.marginX, this.y - 9, "F2", 9.5, [0.15, 0.15, 0.15]);
+    this.y -= 15;
+  };
+
+  OfflinePdfBuilder.prototype.addTable = function (rows) {
+    var labelW = 148;
+    var valW = this.contentWidth - labelW;
+    var padX = 8, padY = 6;
+    var labelFill = [0.95, 0.96, 0.98];
+    var borderRgb = [0.75, 0.78, 0.82];
+    var labelTextRgb = [0.12, 0.15, 0.20];
+
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
+      var valFont = row.isMono ? "F3" : (row.isBoldValue ? "F2" : "F1");
+      var valSize = row.isMono ? 8.3 : 9.6;
+      var valLineH = row.isMono ? 12.0 : 13.5;
+
+      var labelLines = this._wrap(row.label, labelW - padX * 2, "F2", 9.4);
+      var valLines = this._wrap(row.value, valW - padX * 2, valFont, valSize);
+
+      var rowH = Math.max(labelLines.length * 13.0, valLines.length * valLineH) + padY * 2;
+      this._ensureSpace(rowH + 2);
+
+      var rowTop = this.y;
+      var rowBottom = rowTop - rowH;
+
+      this._drawRect(this.marginX, rowBottom, labelW, rowH, labelFill, borderRgb, 0.6);
+      this._drawRect(this.marginX + labelW, rowBottom, valW, rowH, row.fillRgb || [1, 1, 1], borderRgb, 0.6);
+
+      var ly = rowTop - padY - 8.0;
+      for (var i = 0; i < labelLines.length; i++) {
+        this._drawText(labelLines[i], this.marginX + padX, ly, "F2", 9.4, labelTextRgb);
+        ly -= 13.0;
+      }
+
+      var vy = rowTop - padY - valSize * 0.85;
+      var vColor = row.textRgb || [0, 0, 0];
+      for (var j = 0; j < valLines.length; j++) {
+        this._drawText(valLines[j], this.marginX + labelW + padX, vy, valFont, valSize, vColor);
+        vy -= valLineH;
+      }
+
+      this.y = rowBottom;
+    }
+    this.y -= 10;
+  };
+
+  OfflinePdfBuilder.prototype.addFooter = function (lines) {
+    this._ensureSpace(lines.length * 13 + 24);
+    this.y -= 14;
+    this._drawLine(this.marginX, this.y, this.pageWidth - this.marginX, this.y, [0.55, 0.55, 0.55], 0.7, true);
+    this.y -= 12;
+    var gray = [0.30, 0.30, 0.30];
+    for (var i = 0; i < lines.length; i++) {
+      var w = this._estWidth(lines[i], "F4", 8.8);
+      var x = Math.max(this.marginX, (this.pageWidth - w) / 2);
+      this._drawText(lines[i], x, this.y - 7, "F4", 8.8, gray);
+      this.y -= 13;
+    }
+  };
+
+  OfflinePdfBuilder.prototype.toBlob = function () {
+    this.pages.push(this.currentStream);
+    var pageCount = this.pages.length;
+    var totalObjs = 7 + pageCount * 2;
+    var offsets = new Array(totalObjs);
+    var parts = [];
+    var bytePos = 0;
+
+    function pushStr(s) {
+      parts.push(s);
+      bytePos += s.length;
+    }
+
+    function addObj(id, body) {
+      offsets[id] = bytePos;
+      pushStr(id + " 0 obj\n" + body + "\nendobj\n");
+    }
+
+    pushStr("%PDF-1.4\n");
+
+    var kids = [];
+    for (var i = 0; i < pageCount; i++) kids.push((7 + i * 2) + " 0 R");
+
+    addObj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    addObj(2, "<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + pageCount + " >>");
+    addObj(3, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+    addObj(4, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+    addObj(5, "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>");
+    addObj(6, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique >>");
+
+    for (var p = 0; p < pageCount; p++) {
+      var pageObjId = 7 + p * 2;
+      var streamObjId = 8 + p * 2;
+      var streamData = this.pages[p];
+
+      addObj(pageObjId,
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + this.pageWidth.toFixed(2) + " " + this.pageHeight.toFixed(2) +
+        "] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents " + streamObjId + " 0 R >>"
+      );
+      addObj(streamObjId, "<< /Length " + streamData.length + " >>\nstream\n" + streamData + "endstream");
+    }
+
+    var xrefStart = bytePos;
+    pushStr("xref\n0 " + totalObjs + "\n");
+    pushStr("0000000000 65535 f \n");
+    for (var k = 1; k < totalObjs; k++) {
+      var off = String(offsets[k]);
+      while (off.length < 10) off = "0" + off;
+      pushStr(off + " 00000 n \n");
+    }
+    pushStr("trailer\n<< /Size " + totalObjs + " /Root 1 0 R >>\nstartxref\n" + xrefStart + "\n%%EOF\n");
+
+    return new Blob(parts, { type: "application/pdf" });
+  };
+
+  function downloadHashReportPdf(record) {
+    var isVer = record.flow === "verifier";
+    var reportTitle = isVer ? "SHA-256 FILE VERIFICATION REPORT" : "SHA-256 HASH REPORT";
+    var titleLabel = isVer ? "SHA-256 File Verification Report" : "SHA-256 File Hash Report";
+    var fileSectionTitle = isVer ? "FILE CHECK DETAILS" : "FILE HASH DETAILS";
+
+    var statusFill = [0.91, 0.95, 0.98];
+    var statusColor = [0.05, 0.23, 0.40];
+    if (record.status === "MATCHED") {
+      statusFill = [0.83, 0.93, 0.85];
+      statusColor = [0.08, 0.34, 0.14];
+    } else if (record.status === "NOT MATCHED") {
+      statusFill = [0.97, 0.84, 0.85];
+      statusColor = [0.45, 0.11, 0.14];
+    }
+
+    var pdf = new OfflinePdfBuilder();
+    pdf.addCentered(reportTitle, "F2", 14.5, 19.0, [0.05, 0.23, 0.40], 2.0);
+    pdf.addCentered("Section 63(4) BSA Toolkit - Offline File Hash Tool", "F4", 9.5, 14.0, [0.35, 0.35, 0.35], 10.0);
+
+    pdf.addSectionHeader("REPORT DETAILS");
+    pdf.addTable([
+      { label: "Report ID", value: record.reportId, isMono: true },
+      { label: "Date & Time", value: record.timestamp },
+      { label: "Report Type", value: titleLabel },
+      { label: "Hash Method", value: "SHA-256" }
+    ]);
+
+    pdf.addSectionHeader(fileSectionTitle);
+    pdf.addSubLabel("[ File #1 ]");
+    var fileRows = [
+      { label: "File Name", value: record.fileName, isBoldValue: true },
+      { label: "File Size", value: record.sizeExact }
+    ];
+    if (isVer && record.expectedHash) {
+      fileRows.push({ label: "Original Hash", value: record.expectedHash, isMono: true });
+    }
+    fileRows.push({ label: "SHA-256 Hash", value: record.computedHash, isMono: true });
+    fileRows.push({ label: "Result", value: record.status, isBoldValue: true, fillRgb: statusFill, textRgb: statusColor });
+    pdf.addTable(fileRows);
+
+    pdf.addSectionHeader("SUMMARY");
+    if (isVer) {
+      pdf.addTable([
+        { label: "Total Files Checked", value: "1" },
+        { label: "Matched", value: record.isMatch ? "1 (100%)" : "0 (0%)" },
+        { label: "Not Matched", value: record.isMatch ? "0 (0%)" : "1 (100%)" }
+      ]);
+    } else {
+      pdf.addTable([
+        { label: "Total Files", value: "1" },
+        { label: "Completed", value: "1 (100%)" },
+        { label: "Failed", value: "0 (0%)" }
+      ]);
+    }
+
+    pdf.addFooter([
+      "This report was created completely offline on your computer.",
+      "No files were uploaded to any website or server.",
+      "Section 63(4) BSA Toolkit  |  Report ID: " + record.reportId
+    ]);
+
+    triggerDownload(pdf.toBlob(), "hash-report-" + record.reportId + ".pdf");
+  }
+
+  // =========================================================================
+  // 3. UTILITIES & DOWNLOAD HELPERS
+  // =========================================================================
+  function $(id) { return document.getElementById(id); }
+
+  function showToast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+
+  function triggerDownload(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 200);
+  }
+
+  function downloadSelfHtml() {
+    var blob = new Blob([PRISTINE_HTML], { type: "text/html;charset=utf-8" });
+    triggerDownload(blob, "Section63_BSA_Toolkit_Offline.html");
+    showToast("Saved offline copy: Section63_BSA_Toolkit_Offline.html");
+  }
+
+  function generateUuid() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      var r = (Math.random() * 16) | 0;
+      var v = c === "x" ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  }
+
+  function formatBytes(bytes) {
+    if (bytes >= 1024 * 1024 * 1024) return (bytes / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
+  function formatSizeExact(bytes) {
+    return formatBytes(bytes) + " (" + bytes + " bytes)";
+  }
+
+  function getReportTimestamp() {
+    var d = new Date();
+    var months = ["January", "February", "March", "April", "May", "June",
+                  "July", "August", "September", "October", "November", "December"];
+    var hr = d.getHours();
+    var ampm = hr >= 12 ? "PM" : "AM";
+    var hr12 = hr % 12;
+    if (hr12 === 0) hr12 = 12;
+    var min = String(d.getMinutes()).padStart(2, "0");
+    return months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + " at " + String(hr12).padStart(2, "0") + ":" + min + " " + ampm + " GMT+5:30";
+  }
+
+  function getCurrentTime24() {
+    var d = new Date();
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  function getCurrentDateIso() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function formatDateDmy(isoStr) {
+    if (!isoStr || isoStr.indexOf("-") < 0) return "____/____/______";
+    var p = isoStr.split("-");
+    if (p.length !== 3) return isoStr;
+    return p[2] + "/" + p[1] + "/" + p[0];
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function chkHtml(checked) {
+    return '<span class="chk-box">' + (checked ? "&#9745;" : "&#9744;") + "</span>";
+  }
+
+  function orBlank(val) {
+    var t = (val || "").trim();
+    return t ? t : "____________________________";
+  }
+
+  function sanitizeFileBase(raw) {
+    var name = (raw || "").trim();
+    if (!name) return "Electronic_Record";
+    var dot = name.lastIndexOf(".");
+    if (dot > 0) name = name.substring(0, dot);
+    name = name.replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
+    if (name.length > 40) name = name.substring(0, 40);
+    return name || "Electronic_Record";
+  }
+
+  // =========================================================================
+  // 4. APP STATE & EVENT WIRING
+  // =========================================================================
+  var genFile = null;
+  var genRecord = null;
+  var genCancel = { cancelled: false };
+
+  var verFile = null;
+  var verRecord = null;
+  var verCancel = { cancelled: false };
+
+  var activeCertRecord = null;
+
+  $("btnDownloadOfflineHtml").addEventListener("click", downloadSelfHtml);
+  $("btnDownloadOfflineHtmlFooter").addEventListener("click", downloadSelfHtml);
+
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  function switchTab(tabId) {
+    tabBtns.forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
+    });
+    document.querySelectorAll(".tab-panel").forEach(function (p) {
+      p.classList.toggle("active", p.id === tabId);
+    });
+  }
+  tabBtns.forEach(function (b) {
+    b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
+  });
+
+  function bindDropZone(zoneId, inputId, onFileSelected) {
+    var zone = $(zoneId);
+    var input = $(inputId);
+    zone.addEventListener("click", function () { input.click(); });
+    input.addEventListener("change", function () {
+      if (input.files && input.files[0]) onFileSelected(input.files[0]);
+    });
+    zone.addEventListener("dragover", function (e) {
+      e.preventDefault();
+      zone.classList.add("drag-over");
+    });
+    zone.addEventListener("dragleave", function () {
+      zone.classList.remove("drag-over");
+    });
+    zone.addEventListener("drop", function (e) {
+      e.preventDefault();
+      zone.classList.remove("drag-over");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        onFileSelected(e.dataTransfer.files[0]);
+      }
+    });
+  }
+
+  // Tab 1: Create File Hash
+  bindDropZone("genDropZone", "genFileInput", function (file) {
+    genFile = file;
+    genRecord = null;
+    $("genFileMeta").style.display = "block";
+    $("genFileMeta").textContent = "Selected File: " + file.name + "  |  Size: " + formatSizeExact(file.size);
+    $("btnGenCompute").disabled = false;
+    $("genResultBox").classList.remove("visible");
+    $("genProgressWrap").style.display = "none";
+  });
+
+  $("btnGenCompute").addEventListener("click", async function () {
+    if (!genFile) return;
+    genCancel = { cancelled: false };
+    $("btnGenCompute").disabled = true;
+    $("btnGenCancel").disabled = false;
+    $("genResultBox").classList.remove("visible");
+    $("genProgressWrap").style.display = "block";
+    $("genProgressFill").style.width = "0%";
+    $("genProgressText").textContent = "Starting...";
+
+    try {
+      var hash = await computeSha256File(genFile, function (pct, msg) {
+        $("genProgressFill").style.width = pct + "%";
+        $("genProgressText").textContent = msg;
+      }, genCancel);
+
+      genRecord = {
+        flow: "generator",
+        status: "HASH CREATED",
+        isMatch: true,
+        fileName: genFile.name,
+        rawBytes: genFile.size,
+        sizeExact: formatSizeExact(genFile.size),
+        computedHash: hash,
+        expectedHash: "",
+        reportId: generateUuid(),
+        timestamp: getReportTimestamp(),
+        time24: getCurrentTime24()
+      };
+
+      $("genHashOut").value = hash;
+      $("genResultBox").classList.add("visible");
+    } catch (err) {
+      if (err && err.message === "CANCELLED") {
+        $("genProgressText").textContent = "Cancelled.";
+      } else {
+        $("genProgressText").textContent = "Error: " + (err ? err.message : "Could not read file.");
+      }
+    } finally {
+      $("btnGenCompute").disabled = false;
+      $("btnGenCancel").disabled = true;
+    }
+  });
+
+  $("btnGenCancel").addEventListener("click", function () { genCancel.cancelled = true; });
+
+  $("btnGenCopy").addEventListener("click", function () {
+    var val = $("genHashOut").value;
+    if (!val) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(function () { showToast("Hash copied to clipboard."); });
+    } else {
+      $("genHashOut").select();
+      document.execCommand("copy");
+      showToast("Hash copied to clipboard.");
+    }
+  });
+
+  $("btnGenPdf").addEventListener("click", function () {
+    if (genRecord) downloadHashReportPdf(genRecord);
+  });
+
+  $("btnGenPartA").addEventListener("click", function () {
+    if (genRecord) loadIntoCertificate(genRecord, "A");
+  });
+
+  $("btnGenPartB").addEventListener("click", function () {
+    if (genRecord) loadIntoCertificate(genRecord, "B");
+  });
+
+  // Tab 2: Check / Verify File
+  bindDropZone("verDropZone", "verFileInput", function (file) {
+    verFile = file;
+    verRecord = null;
+    $("verFileMeta").style.display = "block";
+    $("verFileMeta").textContent = "Selected File: " + file.name + "  |  Size: " + formatSizeExact(file.size);
+    $("verResultBox").classList.remove("visible");
+    $("verProgressWrap").style.display = "none";
+  });
+
+  $("btnVerRun").addEventListener("click", async function () {
+    var expected = $("verExpectedHash").value.trim().toLowerCase();
+    if (!expected) {
+      alert("Please paste the original SHA-256 hash first.");
+      return;
+    }
+    if (!verFile) {
+      alert("Please choose the file you want to check.");
+      return;
+    }
+
+    verCancel = { cancelled: false };
+    $("btnVerRun").disabled = true;
+    $("btnVerCancel").disabled = false;
+    $("verResultBox").classList.remove("visible");
+    $("verProgressWrap").style.display = "block";
+    $("verProgressFill").style.width = "0%";
+    $("verProgressText").textContent = "Starting...";
+
+    try {
+      var computed = await computeSha256File(verFile, function (pct, msg) {
+        $("verProgressFill").style.width = pct + "%";
+        $("verProgressText").textContent = msg;
+      }, verCancel);
+
+      var isMatch = computed.toLowerCase() === expected;
+      verRecord = {
+        flow: "verifier",
+        status: isMatch ? "MATCHED" : "NOT MATCHED",
+        isMatch: isMatch,
+        fileName: verFile.name,
+        rawBytes: verFile.size,
+        sizeExact: formatSizeExact(verFile.size),
+        computedHash: computed,
+        expectedHash: expected,
+        reportId: generateUuid(),
+        timestamp: getReportTimestamp(),
+        time24: getCurrentTime24()
+      };
+
+      var banner = $("verBanner");
+      banner.className = "verify-banner " + (isMatch ? "match" : "mismatch");
+      banner.textContent = isMatch
+        ? "MATCHED: The hash matches. This file has not been changed."
+        : "NOT MATCHED: The hash does not match. This file has been changed or is different from the original.";
+
+      $("verHashOut").value = computed;
+      $("verResultBox").classList.add("visible");
+    } catch (err) {
+      if (err && err.message === "CANCELLED") {
+        $("verProgressText").textContent = "Cancelled.";
+      } else {
+        $("verProgressText").textContent = "Error: " + (err ? err.message : "Could not check file.");
+      }
+    } finally {
+      $("btnVerRun").disabled = false;
+      $("btnVerCancel").disabled = true;
+    }
+  });
+
+  $("btnVerCancel").addEventListener("click", function () { verCancel.cancelled = true; });
+
+  $("btnVerPdf").addEventListener("click", function () {
+    if (verRecord) downloadHashReportPdf(verRecord);
+  });
+
+  $("btnVerPartA").addEventListener("click", function () {
+    if (verRecord) loadIntoCertificate(verRecord, "A");
+  });
+
+  $("btnVerPartB").addEventListener("click", function () {
+    if (verRecord) loadIntoCertificate(verRecord, "B");
+  });
+
+  // =========================================================================
+  // 5. CERTIFICATE BUILDER & EXPORTS
+  // =========================================================================
+  function getSelectedPart() {
+    var checked = document.querySelector('input[name="certPart"]:checked');
+    return checked ? checked.value : "A";
+  }
+
+  function loadIntoCertificate(rec, part) {
+    activeCertRecord = rec;
+    $("certFileName").value = rec.fileName;
+    $("certHashVal").value = rec.computedHash;
+    $("execDate").value = getCurrentDateIso();
+    $("execTime").value = rec.time24 || getCurrentTime24();
+
+    var radio = document.querySelector('input[name="certPart"][value="' + part + '"]');
+    if (radio) radio.checked = true;
+    updatePartUi();
+    renderCertificatePreview();
+    switchTab("tab-cert");
+  }
+
+  function updatePartUi() {
+    var isPartB = getSelectedPart() === "B";
+    $("certFormTitle").innerHTML = "CERTIFICATE UNDER SECTION 63(4) OF THE BHARATIYA SAKSHYA ADHINIYAM, 2023 &mdash; PART " + (isPartB ? "B" : "A");
+    $("certDesigGroup").style.display = isPartB ? "block" : "none";
+    $("btnExportWord").textContent = "Download PART " + (isPartB ? "B" : "A") + " Certificate (Word .doc)";
+  }
+
+  function buildCertificateInnerHtml() {
+    var isPartB = getSelectedPart() === "B";
+    var fileName = $("certFileName").value.trim() || "__________________________";
+    var hashVal = $("certHashVal").value.trim() || "________________________________________________________________";
+    var pName = $("certName").value.trim();
+    var pRel = $("certRel").value;
+    var pParent = $("certParent").value.trim();
+    var pDesig = $("certDesig").value.trim();
+    var pAddrType = $("certAddrType").value;
+    var pAddress = $("certAddress").value.trim();
+
+    var relSegment = pRel === "Not Applicable"
+      ? ""
+      : ", " + escapeHtml(pRel) + " <strong>" + escapeHtml(pParent || "__________________________") + "</strong>";
+
+    var introSourceLine = isPartB
+      ? "The produced electronic record/output of the digital record are obtained from the following device/digital record source (tick mark):&mdash;"
+      : "I have produced electronic record/output of the digital record taken from the following device/digital record source (tick mark):&mdash;";
+
+    var otherRow = $("srcOther").checked
+      ? "<tr><th>Other (Specify)</th><td>" + escapeHtml(orBlank($("srcOtherText").value)) + "</td></tr>"
+      : "";
+
+    var sigCaption = isPartB
+      ? ((pDesig ? escapeHtml(pDesig) + "<br>" : "") + "(Name, designation and signature)")
+      : "(Name and signature)";
+
+    var execDate = formatDateDmy($("execDate").value);
+    var execTime = $("execTime").value.trim() || "____:____";
+    var place = $("execPlace").value.trim() || "____________________";
+
+    return (
+      '<div class="cert-main-heading">CERTIFICATE UNDER SECTION 63(4) OF THE BHARATIYA SAKSHYA ADHINIYAM, 2023</div>\n' +
+      '<div class="part-title">' + (isPartB ? "PART B" : "PART A") + '</div>\n' +
+      '<p>I, <strong>' + escapeHtml(pName || "__________________________") + '</strong>' + relSegment + ', ' +
+      escapeHtml(pAddrType) + ' ' + escapeHtml(pAddress || "________________________________________________") +
+      ', do hereby solemnly affirm and sincerely state and submit as follows:&mdash;</p>\n' +
+      '<p>' + introSourceLine + '</p>\n' +
+      '<table class="chk-table"><tr>' +
+      '<td>' + chkHtml($("srcComputer").checked) + ' Computer / Storage Media</td>' +
+      '<td>' + chkHtml($("srcDvr").checked) + ' DVR</td>' +
+      '<td>' + chkHtml($("srcMobile").checked) + ' Mobile</td>' +
+      '<td>' + chkHtml($("srcFlash").checked) + ' Flash Drive</td>' +
+      '</tr><tr>' +
+      '<td>' + chkHtml($("srcCd").checked) + ' CD/DVD</td>' +
+      '<td>' + chkHtml($("srcServer").checked) + ' Server</td>' +
+      '<td>' + chkHtml($("srcCloud").checked) + ' Cloud</td>' +
+      '<td>' + chkHtml($("srcOther").checked) + ' Other</td>' +
+      '</tr></table>\n' +
+      '<table class="spec-table">' +
+      otherRow +
+      '<tr><th>Make &amp; Model</th><td>' + escapeHtml(orBlank($("specMake").value)) + '</td></tr>' +
+      '<tr><th>Color</th><td>' + escapeHtml(orBlank($("specColor").value)) + '</td></tr>' +
+      '<tr><th>Serial Number</th><td>' + escapeHtml(orBlank($("specSerial").value)) + '</td></tr>' +
+      '<tr><th>IMEI / UIN / UID / MAC / Cloud ID (as applicable)</th><td>' + escapeHtml(orBlank($("specUid").value)) + '</td></tr>' +
+      '<tr><th>Any other relevant information about the device / digital record (specify)</th><td>' + escapeHtml(orBlank($("specOtherInfo").value)) + '</td></tr>' +
+      '</table>\n' +
+      '<p>The digital device or the digital record source was under my lawful control for regularly creating, storing or processing information for the purposes of carrying out regular activities and during this period, the computer or the communication device was working properly and the relevant information was regularly fed into the computer during the ordinary course of business. If the computer/digital device at any point of time was not working properly or out of operation, then it has not affected the electronic/digital record or its accuracy. The digital device or the source of the digital record is:&mdash;</p>\n' +
+      '<table class="chk-table"><tr>' +
+      '<td>' + chkHtml($("ctrlOwned").checked) + ' Owned</td>' +
+      '<td>' + chkHtml($("ctrlMaintained").checked) + ' Maintained</td>' +
+      '<td>' + chkHtml($("ctrlManaged").checked) + ' Managed</td>' +
+      '<td>' + chkHtml($("ctrlOperated").checked) + ' Operated</td>' +
+      '</tr></table>\n' +
+      '<p style="margin-top:-4pt;">by me (select as applicable).</p>\n' +
+      '<p>I state that the HASH value/s of the electronic/digital record/s (File Name: <strong>' + escapeHtml(fileName) + '</strong>) is obtained through the following algorithm:&mdash;</p>\n' +
+      '<div class="algo-list">' +
+      '<div class="algo-item">' + chkHtml(false) + ' SHA1: ________________________________________________</div>' +
+      '<div class="algo-item">' + chkHtml(true) + ' <strong>SHA256:</strong> <span class="hash-inline">' + escapeHtml(hashVal) + '</span></div>' +
+      '<div class="algo-item">' + chkHtml(false) + ' MD5: _________________________________________________</div>' +
+      '<div class="algo-item">' + chkHtml(false) + ' Other (Legally acceptable standard): ______________________</div>' +
+      '</div>\n' +
+      '<div class="enclose-note">(Hash report to be enclosed with the certificate)</div>\n' +
+      '<p>I state that the contents of this certificate are true to the best of my knowledge and belief.</p>\n' +
+      '<table class="sig-table"><tr>' +
+      '<td><strong>Date (DD/MM/YYYY):</strong> ' + escapeHtml(execDate) + '<br>' +
+      '<strong>Time (IST):</strong> ' + escapeHtml(execTime) + ' hours (In 24 hours format)<br>' +
+      '<strong>Place:</strong> ' + escapeHtml(place) + '</td>' +
+      '<td class="sig-right">______________________________<br>' +
+      '<strong>' + escapeHtml(pName || "__________________________") + '</strong><br>' +
+      sigCaption + '</td>' +
+      '</tr></table>\n'
+    );
+  }
+
+  function renderCertificatePreview() {
+    $("certPreviewSheet").innerHTML = buildCertificateInnerHtml();
+  }
+
+  function buildWordDocHtml(title, bodyHtml) {
+    return (
+      '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">\r\n' +
+      '<head><meta charset="utf-8"><title>' + escapeHtml(title) + '</title>\r\n' +
+      '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->\r\n' +
+      '<style>\r\n' +
+      '@page WordSection1 { size: 595.3pt 841.9pt; margin: 50pt 54pt 50pt 54pt; }\r\n' +
+      'div.WordSection1 { page: WordSection1; font-family: "Times New Roman", Georgia, serif; font-size: 11.5pt; line-height: 1.45; color: #000000; }\r\n' +
+      '.cert-main-heading { text-align: center; font-weight: bold; font-size: 12.5pt; text-decoration: underline; text-transform: uppercase; margin: 0 0 8pt 0; }\r\n' +
+      '.part-title { text-align: center; font-weight: bold; font-size: 12pt; text-transform: uppercase; margin: 4pt 0 14pt 0; }\r\n' +
+      'p { text-align: justify; margin: 0 0 8pt 0; }\r\n' +
+      '.chk-box { font-family: "Segoe UI Symbol", "DejaVu Sans", "Arial Unicode MS", sans-serif; font-size: 11pt; }\r\n' +
+      'table.chk-table { width: 100%; border-collapse: collapse; border: none; margin: 4pt 0 8pt 0; font-size: 11pt; }\r\n' +
+      'table.chk-table td { border: none; padding: 2pt 4pt; vertical-align: top; width: 25%; }\r\n' +
+      'table.spec-table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt 0; font-size: 10.5pt; }\r\n' +
+      'table.spec-table th, table.spec-table td { border: 1pt solid #000000; padding: 4pt 6pt; text-align: left; vertical-align: top; }\r\n' +
+      'table.spec-table th { width: 36%; background-color: #f2f2f2; font-weight: bold; }\r\n' +
+      '.algo-list { margin: 4pt 0 8pt 12pt; font-size: 11pt; }\r\n' +
+      '.algo-item { margin-bottom: 3pt; }\r\n' +
+      '.hash-inline { font-family: "Courier New", Courier, monospace; font-size: 9.5pt; font-weight: bold; word-break: break-all; }\r\n' +
+      '.enclose-note { text-align: center; font-style: italic; font-weight: bold; font-size: 10.5pt; margin: 8pt 0 12pt 0; }\r\n' +
+      'table.sig-table { width: 100%; border-collapse: collapse; border: none; margin-top: 18pt; font-size: 11pt; }\r\n' +
+      'table.sig-table td { border: none; padding: 3pt 0; vertical-align: bottom; width: 50%; }\r\n' +
+      '.sig-right { text-align: right; }\r\n' +
+      '</style></head><body><div class="WordSection1">\r\n' + bodyHtml + '\r\n</div></body></html>'
+    );
+  }
+
+  document.querySelectorAll('input[name="certPart"]').forEach(function (r) {
+    r.addEventListener("change", function () {
+      updatePartUi();
+      renderCertificatePreview();
+    });
+  });
+
+  $("certRel").addEventListener("change", function () {
+    var isNa = $("certRel").value === "Not Applicable";
+    $("certParent").disabled = isNa;
+    if (isNa) $("certParent").value = "";
+    renderCertificatePreview();
+  });
+
+  $("srcOther").addEventListener("change", function () {
+    var checked = $("srcOther").checked;
+    $("srcOtherGroup").style.display = checked ? "block" : "none";
+    if (!checked) $("srcOtherText").value = "";
+    renderCertificatePreview();
+  });
+
+  var liveFields = [
+    "certFileName", "certHashVal", "certName", "certParent", "certDesig",
+    "certAddrType", "certAddress", "srcComputer", "srcDvr", "srcMobile",
+    "srcFlash", "srcCd", "srcServer", "srcCloud", "srcOtherText",
+    "specMake", "specColor", "specSerial", "specUid", "specOtherInfo",
+    "ctrlOwned", "ctrlMaintained", "ctrlManaged", "ctrlOperated",
+    "execDate", "execTime", "execPlace"
+  ];
+  liveFields.forEach(function (id) {
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener("input", renderCertificatePreview);
+    el.addEventListener("change", renderCertificatePreview);
+  });
+
+  $("btnExportWord").addEventListener("click", function () {
+    var partTag = getSelectedPart();
+    var fileName = "BSA_63_4_Part_" + partTag + "_Certificate_" + sanitizeFileBase($("certFileName").value) + ".doc";
+    var html = buildWordDocHtml(fileName, buildCertificateInnerHtml());
+    var blob = new Blob(["\ufeff", html], { type: "application/msword;charset=utf-8" });
+    triggerDownload(blob, fileName);
+    showToast("Downloaded Word file: " + fileName);
+  });
+
+  $("btnPrintCert").addEventListener("click", function () {
+    renderCertificatePreview();
+    window.print();
+  });
+
+  $("btnCertHashPdf").addEventListener("click", function () {
+    var rec = activeCertRecord;
+    if (!rec) {
+      var hashStr = $("certHashVal").value.trim();
+      if (!hashStr) {
+        alert("Please create or check a file hash first.");
+        return;
+      }
+      rec = {
+        flow: "generator",
+        status: "HASH CREATED",
+        isMatch: true,
+        fileName: $("certFileName").value.trim() || "Electronic_Record",
+        sizeExact: "N/A",
+        computedHash: hashStr,
+        expectedHash: "",
+        reportId: generateUuid(),
+        timestamp: getReportTimestamp(),
+        time24: $("execTime").value.trim() || getCurrentTime24()
+      };
+    }
+    downloadHashReportPdf(rec);
+  });
+
+  // Initialize defaults AFTER PRISTINE_HTML snapshot
+  $("execDate").value = getCurrentDateIso();
+  $("execTime").value = getCurrentTime24();
+  updatePartUi();
+  renderCertificatePreview();
+})();
+</script>
+</body>
+</html>
